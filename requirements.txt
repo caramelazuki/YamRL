@@ -1,0 +1,8 @@
+torch==2.12.1
+numpy==2.5.1
+msgpack==1.2.4
+gymnasium==1.4.0
+minigrid==3.2.0
+pygame-ce==2.5.8
+cloudpickle==3.1.3
+Farama-Notifications==0.0.6
