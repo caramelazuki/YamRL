@@ -82,8 +82,9 @@ class AuditedRewardChannel:
             return result
         measured = self._measure()
         self.max_potential = max(self.max_potential, measured)
-        # A physical terminal has zero continuation potential. A time limit
-        # retains it, matching the learner's time-limit bootstrapping rule.
+        # Native termination uses zero next-state potential. An episode
+        # cut short by a time limit uses the measured next-state potential.
+        # AWR uses zero continuation value at every episode boundary.
         following = 0. if result.terminated else measured
         shaping = self.gamma * following - self.previous_potential
         result.reward = native_reward + shaping
