@@ -72,9 +72,9 @@ Seed 5, successful training episode.
 
 ### Gridworld
 
-Seed 5, successful evaluation episode with frozen weights.
+Seed 5, successful evaluation episode with frozen weights in the single-wall Gridworld. The Gridworld command above runs the wall-free layout.
 
-![Gridworld demonstration](gifs/gridworld.gif)
+![Single-wall Gridworld demonstration](gifs/gridworld.gif)
 
 ### CartPole
 
