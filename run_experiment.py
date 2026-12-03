@@ -117,7 +117,8 @@ class Trainer:
         self.policy = Policy(model='yamrnn32', stateful=False).cpu()
         self.initial_digest = state_digest(self.policy)
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=self.config.learning_rate)
-        self.awr = AdvantageWeightedRegression(args.seed, gamma=self.config.gamma)
+        replay_capacity = self.config.max_episode_attempts if args.task == 'gridworld' else 50_000
+        self.awr = AdvantageWeightedRegression(args.seed, gamma=self.config.gamma, capacity=replay_capacity)
         self.counts = Counter()
         self.accepted_types = Counter()
         self.form_examples = {}

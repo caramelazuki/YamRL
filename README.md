@@ -7,7 +7,7 @@ This repository accompanies *The Emergence of Action Spaces in Reinforcement Lea
 | Task | Input accepted by the environment | Success criterion |
 | --- | --- | --- |
 | DoorKey | An integer command in MiniGrid DoorKey | Reach the goal after picking up the key and unlocking the door, within 250 accepted steps |
-| Gridworld | A list of two finite numbers | Reach the opposite corner of the 8-by-8 grid within 128 accepted steps |
+| Gridworld | A list of two finite numbers | Pass through the only opening in the wall and reach the opposite corner of the 8-by-8 grid within 128 accepted steps |
 | CartPole | A finite floating-point force between −1,000,000 and 1,000,000 N, inclusive | Balance the pole for 500 accepted steps |
 
 ## Installation
@@ -37,6 +37,8 @@ python run_experiment.py --task cartpole --seed 3 --output results/cartpole-seed
 Each full run trains until 16 of the most recent 20 episodes meet the success criterion. The runner then evaluates the trained policy with frozen weights on 20 episodes with separate random seeds.
 
 Training runs on the CPU, with PyTorch configured to use one thread per run. The observation encoder and decoder are shared across the tasks. The policy can generate up to 64 bytes per candidate and up to 100,000 candidates per episode. A rejected candidate counts toward the candidate limit and leaves the environment state unchanged.
+
+Gridworld uses the shortest traversable distance to the goal to reward progress. An accepted input that leaves the position unchanged incurs an additional penalty of 0.01. The AWR experience capacity is 100,000 for Gridworld and 50,000 for DoorKey and CartPole.
 
 ### Try a short run
 
@@ -72,7 +74,7 @@ Seed 5, successful training episode.
 
 ### Gridworld
 
-Seed 5, successful evaluation episode with frozen weights in the single-wall Gridworld. The Gridworld command above runs the wall-free layout.
+Seed 5, successful evaluation episode with frozen weights in the single-wall Gridworld.
 
 ![Single-wall Gridworld demonstration](gifs/gridworld.gif)
 
