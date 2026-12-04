@@ -68,13 +68,13 @@ The GIFs show selected candidates from successful episodes, including generated 
 
 ### DoorKey
 
-Seed 5, successful training episode.
+Seed 3, successful evaluation episode with frozen weights.
 
 ![DoorKey demonstration](gifs/doorkey.gif)
 
 ### Gridworld
 
-Seed 5, successful evaluation episode with frozen weights in the single-wall Gridworld.
+Seed 2, successful evaluation episode with frozen weights in the single-wall Gridworld.
 
 ![Single-wall Gridworld demonstration](gifs/gridworld.gif)
 
