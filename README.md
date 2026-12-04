@@ -80,7 +80,7 @@ Seed 2, successful evaluation episode with frozen weights in the single-wall Gri
 
 ### CartPole
 
-Seed 4, successful evaluation episode with frozen weights.
+Seed 3, successful 500-step evaluation episode with frozen weights. The training replay capacity was 100,000 experiences.
 
 ![CartPole demonstration](gifs/cartpole.gif)
 
