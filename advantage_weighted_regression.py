@@ -10,11 +10,15 @@ from byte_wire import MAX_FRAME_BYTES
 from uactions.codec import decode, encode
 
 
+DEFAULT_REPLAY_CAPACITY = 100_000
+
+
 class AdvantageWeightedRegression:
     """Fit value and policy on uniformly sampled recent experience (Peng et al., 2019)."""
 
-    def __init__(self, seed: int, gamma: float = 0.99, *, capacity: int = 50_000,
-                 batch_size: int = 32, beta: float = 0.05, maximum_weight: float = 20.0):
+    def __init__(self, seed: int, gamma: float = 0.99, *,
+                 capacity: int = DEFAULT_REPLAY_CAPACITY, batch_size: int = 32,
+                 beta: float = 0.05, maximum_weight: float = 20.0):
         if not 0.0 <= gamma <= 1.0 or not isfinite(beta) or beta <= 0.0:
             raise ValueError('AWR requires a valid discount and a finite positive temperature')
         if not isfinite(maximum_weight) or maximum_weight < 1.0:

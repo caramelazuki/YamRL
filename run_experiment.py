@@ -21,16 +21,13 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from advantage_weighted_regression import AdvantageWeightedRegression
+from advantage_weighted_regression import AdvantageWeightedRegression, DEFAULT_REPLAY_CAPACITY
 from byte_wire import ByteEndpoint, InvalidFrame, MAX_FRAME_BYTES, WIRE_FORMAT, decode_frame
 from learning import Config, TARGET, TASKS, WINDOW, evaluate, is_goal, state_digest
 from yamrl import Policy
 from uactions.codec import decode, encode
 from uactions.public_bridge import PublicBridge
 from worlds.reward_channels import AuditedRewardFactory, RewardConfig
-
-
-PAPER_REPLAY_CAPACITY = 100_000
 
 
 def atomic_json(path, value):
@@ -121,7 +118,7 @@ class Trainer:
         self.initial_digest = state_digest(self.policy)
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=self.config.learning_rate)
         self.awr = AdvantageWeightedRegression(args.seed, gamma=self.config.gamma,
-                                               capacity=PAPER_REPLAY_CAPACITY)
+                                               capacity=DEFAULT_REPLAY_CAPACITY)
         self.counts = Counter()
         self.accepted_types = Counter()
         self.form_examples = {}
@@ -348,7 +345,7 @@ class Trainer:
                   'source_sha256': self.args.source_digest,
                   'initial_state_sha256': self.initial_digest,
                   'trained_state_sha256': state_digest(self.policy),
-                  'config': {**asdict(self.config), 'awr_replay_capacity': PAPER_REPLAY_CAPACITY,
+                  'config': {**asdict(self.config), 'awr_replay_capacity': DEFAULT_REPLAY_CAPACITY,
                              'training_mode': 'until_repeated_native_goal',
                              'window': WINDOW, 'target': TARGET, 'max_frame_bytes': MAX_FRAME_BYTES,
                              'milestone': self.args.milestone, 'progress_interval': 1000},
