@@ -40,9 +40,9 @@ class RewardConfig:
 class AuditedRewardChannel:
     """One generic channel wrapper with optional environment-side potential.
 
-    An additional ``native_reward`` field is evaluation bookkeeping.  Learning
-    receives ``reward`` through its unchanged common input schema.  A rejected
-    query never changes potential or advances either episode accumulator.
+    An additional ``native_reward`` field is evaluation bookkeeping. Episode
+    diagnostics here accumulate accepted transitions on the environment clock.
+    The training runner records learning rewards on the candidate clock.
     """
     def __init__(self, channel, potential: Callable = zero_potential, gamma=.99):
         if not 0 <= gamma <= 1:
@@ -64,8 +64,8 @@ class AuditedRewardChannel:
         self.reset_seed = seed
         self.previous_potential = self._measure()
         self.initial_potential = self.previous_potential
-        self.native_return, self.learning_return = 0., 0.
-        self.native_discounted_return, self.learning_discounted_return = 0., 0.
+        self.native_return, self.accepted_learning_return = 0., 0.
+        self.native_discounted_return, self.accepted_learning_discounted_return = 0., 0.
         self.accepted_steps = 0
         self.max_potential = self.previous_potential
         self._ready = True
@@ -91,22 +91,22 @@ class AuditedRewardChannel:
         result.reward_potential_delta = shaping
         discount = self.gamma ** self.accepted_steps
         self.native_return += native_reward
-        self.learning_return += result.reward
+        self.accepted_learning_return += result.reward
         self.native_discounted_return += discount * native_reward
-        self.learning_discounted_return += discount * result.reward
+        self.accepted_learning_discounted_return += discount * result.reward
         self.accepted_steps += 1
         self.previous_potential = following
         if result.terminated or result.truncated:
             telescoping = -self.initial_potential + self.gamma**self.accepted_steps * following
             self.episodes.append({"reset_serial": self.reset_serial, "reset_seed": self.reset_seed,
-                "native_return": self.native_return, "learning_return": self.learning_return,
+                "native_return": self.native_return, "accepted_learning_return": self.accepted_learning_return,
                 "native_discounted_return": self.native_discounted_return,
-                "learning_discounted_return": self.learning_discounted_return,
+                "accepted_learning_discounted_return": self.accepted_learning_discounted_return,
                 "accepted_steps": self.accepted_steps, "terminated": bool(result.terminated),
                 "truncated": bool(result.truncated), "max_potential": self.max_potential,
                 "initial_potential": self.initial_potential, "final_potential": following,
                 "discounted_shaping_telescoping_residual":
-                    self.learning_discounted_return-self.native_discounted_return-telescoping})
+                    self.accepted_learning_discounted_return-self.native_discounted_return-telescoping})
             self._ready = False
         return result
 

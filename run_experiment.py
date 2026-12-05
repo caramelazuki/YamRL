@@ -257,7 +257,8 @@ class Trainer:
         self.counts['resets'] += 1
         self.counts['episodes_started'] += 1
         self.current = {'index': index, 'reset_seed': reset_seed, 'codes_hex': [],
-                        'accepted_steps': 0, 'last_event_hex': encode(self.event).hex()}
+                        'accepted_steps': 0, 'last_event_hex': encode(self.event).hex(),
+                        'learning_return': 0.0, 'learning_discounted_return': 0.0}
         write_row(self.trace, {'event': 'reset', 'query': self.queries,
                                'episode_query': self.event['query'], 'episode': index,
                                'reset_seed': reset_seed})
@@ -271,6 +272,7 @@ class Trainer:
             value, _, _ = self.policy.sample(view)
         self.event = self.bridge.attempt(value)
         trace = transition_row(previous, self.event, value)
+        candidate_index = len(self.current['codes_hex'])
         self.current['codes_hex'].append(trace['codec_hex'])
         self.current['last_event_hex'] = encode(self.event).hex()
         valid = self.event['valid']
@@ -285,11 +287,13 @@ class Trainer:
             kind = trace['type']
             self.accepted_types[kind] += 1
             self.form_examples.setdefault(kind, trace['value'])
+        learning_reward = self.event['reward'] if valid else -self.config.invalid_penalty
+        self.current['learning_return'] += learning_reward
+        self.current['learning_discounted_return'] += self.config.gamma ** candidate_index * learning_reward
         write_row(self.trace, {'event': 'transition', 'episode': episode,
-                               'query': self.queries, **trace})
-        score = self.event['reward'] if valid else -self.config.invalid_penalty
+                               'query': self.queries, **trace, 'learning_reward': learning_reward})
         self.pending += 1
-        self.awr.observe(view, value, score, ended)
+        self.awr.observe(view, value, learning_reward, ended)
         if ended:
             if native_end:
                 if len(self.channel.episodes) != 1:
@@ -299,7 +303,9 @@ class Trainer:
                 audit = {'reset_seed': self.current['reset_seed'], 'terminated': False,
                          'truncated': False, 'end_reason': 'candidate_budget',
                          'accepted_steps': self.current['accepted_steps']}
-            audit['training_episode'] = episode
+            audit.update(training_episode=episode,
+                         learning_return=self.current['learning_return'],
+                         learning_discounted_return=self.current['learning_discounted_return'])
             self.episodes.append(audit)
             self.counts['episodes_finished'] += 1
             if is_goal(self.args.task, audit):
@@ -335,7 +341,8 @@ class Trainer:
                 'end_reason': 'repeated_native_goal' if self.success_query is not None else 'paused',
                 'episodes': self.episodes,
                 'current_episode': (None if self.current is None else
-                                    {key: self.current[key] for key in ('index', 'reset_seed', 'accepted_steps')}),
+                                    {key: self.current[key] for key in ('index', 'reset_seed', 'accepted_steps',
+                                                                       'learning_return', 'learning_discounted_return')}),
                 'seconds': {'wall': self.wall_before + perf_counter() - self.started},
                 'reset_seed': self.config.train_reset_seed, 'sample_seed': self.args.seed}
 

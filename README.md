@@ -50,6 +50,8 @@ This pauses at a checkpoint once the query threshold is reached. To continue, ru
 
 The output directory contains `train.jsonl` for training candidates, `latest_progress.json` for the latest counters, and `checkpoint_latest.pt` for resuming. Completed runs also save `policy.pt`, `result.json`, and a separate trace for each evaluation episode.
 
+In `train.jsonl`, `reward` is the reward reported by the environment interface, and `learning_reward` is the reward passed to AWR, including −0.1 for every rejected candidate. The training episode fields `learning_return` and `learning_discounted_return` sum these rewards, with the latter discounting once per candidate. The `accepted_learning_return` and `accepted_learning_discounted_return` fields in environment episode diagnostics sum the rewards on accepted steps, with discounting once per accepted step. Fixed evaluation traces report the environment interface reward.
+
 ## Source files
 
 | Component | File |
