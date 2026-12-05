@@ -14,6 +14,8 @@ This repository accompanies *The Emergence of Action Spaces in Reinforcement Lea
 
 From the repository root, create a Python 3.12 virtual environment and install the dependencies.
 
+On macOS, the pinned PyTorch wheel requires Apple Silicon and macOS 14 or later. Use a native ARM64 build of Python 3.12. [PyTorch 2.12.1 wheels](https://pypi.org/project/torch/2.12.1/#files)
+
 ```sh
 python -m venv .venv
 ```
