@@ -26,24 +26,24 @@ python -m pip install -r requirements.txt
 
 ## Run the experiments
 
-Each command starts one run with seed 3. Use seeds 4 and 5 and different output directories to reproduce the remaining runs.
+Each command starts one run with seed 2. Run each task again with seeds 3 and 4, using a different output directory for each run.
 
 ```sh
-python run_experiment.py --task doorkey --seed 3 --output results/doorkey-seed3
-python run_experiment.py --task gridworld --seed 3 --output results/gridworld-seed3
-python run_experiment.py --task cartpole --seed 3 --output results/cartpole-seed3
+python run_experiment.py --task doorkey --seed 2 --output results/doorkey-seed2
+python run_experiment.py --task gridworld --seed 2 --output results/gridworld-seed2
+python run_experiment.py --task cartpole --seed 2 --output results/cartpole-seed2
 ```
 
 Each full run trains until 16 of the most recent 20 episodes meet the success criterion. The runner then evaluates the trained policy with frozen weights on 20 episodes with separate random seeds.
 
 Training runs on the CPU, with PyTorch configured to use one thread per run. The observation encoder and decoder are shared across the tasks. The policy can generate up to 64 bytes per candidate and up to 100,000 candidates per episode. A rejected candidate counts toward the candidate limit and leaves the environment state unchanged.
 
-Gridworld uses the shortest traversable distance to the goal to reward progress. An accepted input that leaves the position unchanged incurs an additional penalty of 0.01. The AWR experience capacity is 100,000 for Gridworld and 50,000 for DoorKey and CartPole.
+Gridworld uses the shortest traversable distance to the goal to reward progress. An accepted input that leaves the position unchanged incurs an additional penalty of 0.01. All three tasks use an AWR replay capacity of 100,000 experiences.
 
 ### Try a short run
 
 ```sh
-python run_experiment.py --task doorkey --seed 3 --output results/quick-check --pause-at 128
+python run_experiment.py --task doorkey --seed 2 --output results/quick-check --pause-at 128
 ```
 
 This pauses at a checkpoint once the query threshold is reached. To continue, run the same command with `--resume` in place of `--pause-at 128`.

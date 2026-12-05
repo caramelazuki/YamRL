@@ -30,6 +30,9 @@ from uactions.public_bridge import PublicBridge
 from worlds.reward_channels import AuditedRewardFactory, RewardConfig
 
 
+PAPER_REPLAY_CAPACITY = 100_000
+
+
 def atomic_json(path, value):
     temporary = path.with_name(path.name + '.tmp')
     temporary.write_text(json.dumps(value, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
@@ -117,8 +120,8 @@ class Trainer:
         self.policy = Policy(model='yamrnn32', stateful=False).cpu()
         self.initial_digest = state_digest(self.policy)
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=self.config.learning_rate)
-        replay_capacity = self.config.max_episode_attempts if args.task == 'gridworld' else 50_000
-        self.awr = AdvantageWeightedRegression(args.seed, gamma=self.config.gamma, capacity=replay_capacity)
+        self.awr = AdvantageWeightedRegression(args.seed, gamma=self.config.gamma,
+                                               capacity=PAPER_REPLAY_CAPACITY)
         self.counts = Counter()
         self.accepted_types = Counter()
         self.form_examples = {}
@@ -345,7 +348,8 @@ class Trainer:
                   'source_sha256': self.args.source_digest,
                   'initial_state_sha256': self.initial_digest,
                   'trained_state_sha256': state_digest(self.policy),
-                  'config': {**asdict(self.config), 'training_mode': 'until_repeated_native_goal',
+                  'config': {**asdict(self.config), 'awr_replay_capacity': PAPER_REPLAY_CAPACITY,
+                             'training_mode': 'until_repeated_native_goal',
                              'window': WINDOW, 'target': TARGET, 'max_frame_bytes': MAX_FRAME_BYTES,
                              'milestone': self.args.milestone, 'progress_interval': 1000},
                   'first_success_query': self.first_success_query, 'success_query': self.success_query,
@@ -433,7 +437,8 @@ def source_digest():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--task', choices=TASKS, required=True)
-    parser.add_argument('--seed', type=positive_int, required=True, help='paper seeds: 3, 4, 5')
+    parser.add_argument('--seed', type=positive_int, required=True,
+                        help='use seed 2, 3, or 4 for the paper experiments')
     parser.add_argument('--output', type=Path, required=True, help='directory for training and evaluation logs')
     parser.add_argument('--resume', action='store_true', help='resume from the latest checkpoint in --output')
     parser.add_argument('--pause-at', type=positive_int, help='pause after this many interaction queries')
